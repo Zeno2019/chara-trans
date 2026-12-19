@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CharaTrans · 角色卡翻译</title>
+<style>
+:root{color-scheme:dark;--line:#3d4655;--muted:#b9c5d4;--green:#79e6bf}
+*{box-sizing:border-box}
+body{margin:0;background:#13171f;color:#edf1f6;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+main{max-width:1050px;margin:auto;padding:32px 4vw}
+header,.row,.actions,fieldset{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+header,.row{justify-content:space-between}
+h1{margin:0;font-size:clamp(23px,4vw,30px)}
+p,footer{margin:10px 0;color:var(--muted);font-size:14px}
+section,details{margin:16px 0;background:#1e2530;border:1px solid var(--line);padding:18px;border-radius:12px}
+button,summary,label{cursor:pointer}
+button{font:inherit;font-size:15px;padding:9px 15px;border:1px solid #566576;background:#273241;color:inherit;border-radius:8px;max-width:100%}
+button:hover:enabled{border-color:var(--green)}
+button:disabled{opacity:.55;cursor:default}
+.primary{background:var(--green);color:#102621;font-weight:bold}
+#clear{color:#ffb4ae;border:none;background:none;padding:6px 0}
+#dropzone{width:100%;padding:24px 10px;background:#1c292f;border:1px dashed var(--green);color:var(--green);font-size:17px}
+#status{padding:14px 0;color:#a9d7ff}
+#backend{flex:1 1 260px;min-width:0;color:#ffd696}
+#backend[data-ready=true]{color:var(--green)}
+fieldset{margin:0 0 16px;padding:0;border:0;min-width:0}
+legend{color:var(--muted);padding:0;margin-bottom:8px}
+label{display:inline-flex;align-items:center;gap:5px}
+input{width:17px;height:17px;accent-color:var(--green)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;color:var(--muted)}
+pre:last-child{color:var(--green)}
+[hidden]{display:none!important}
+@media(max-width:520px){main{padding:18px 14px}section,details{padding:13px}.actions{width:100%}.actions button{flex:1 1 100%}fieldset{gap:10px}header{gap:2px}}
+</style></head>
+<body><main>
+<header><h1>角色卡翻译</h1><span>CharaTrans · 本机保护版</span></header>
+<p>英语 → 简体中文　·　PNG / JSON　·　V2 / V3　·　保留原触发词并追加译词</p>
+<section class="row"><strong id="backend" role="status">正在检测本机模型…</strong>
+<button id="detect">重新检测</button></section>
+<button id="dropzone">点击选择或拖入 PNG 角色卡或 JSON 文件</button>
+<input type="file" id="fileInput" accept=".png,.json" hidden>
+<div class="row"><p>本机断点含译文。使用同一浏览器、原文件和相同选项恢复。</p><button id="clear">清除全部断点并重置</button></div>
+<div id="status" role="status">等待打开文件</div>
+<div id="resultArea" hidden>
+<section>
+<fieldset><legend>选择翻译并写入导出的字段</legend>
+<label title="含备用开场白"><input type="checkbox" id="saveGreetingKo" checked>开场白</label>
+<label><input type="checkbox" id="saveDescKo" checked>角色描述</label>
+<label><input type="checkbox" id="savePersonalityKo" checked>性格</label>
+<label><input type="checkbox" id="saveScenarioKo" checked>情景</label>
+<label><input type="checkbox" id="saveMesExampleKo" checked>对话示例</label>
+<label title="包含正文与普通主、副触发词"><input type="checkbox" id="saveLorebookKo" checked>世界书</label>
+</fieldset>
+<div class="row"><span id="speedModeBadge"></span>
+<div class="actions">
+<button class="primary" id="btnTranslateAll">开始翻译</button>
+<button class="primary" id="btnRetryFailed" hidden>续译未完成片段</button>
+<button id="pause" hidden>本批完成后暂停</button>
+<button id="btnSavePng">导出 PNG 角色卡</button>
+<button id="btnSaveJson">导出 JSON 文件</button>
+</div></div></section>
+<div id="review" translate="no"></div></div>
+<footer>CharaTrans · MIT · ad8bed5　导出前将校验受保护内容。请保留原件并复核译文。</footer></main>
+<script src="/engine.js"></script><script src="/guard.js"></script><script src="/ui.js"></script></body></html>

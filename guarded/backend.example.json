@@ -1,0 +1,4 @@
+{
+  "backend": "llama.cpp",
+  "port": 8080
+}

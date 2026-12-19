@@ -1,3 +1,16 @@
 local_index.html
 *.local.html
 *private*
+node_modules/
+backend.json
+.env*
+*.log
+*.png
+*.json
+!guarded/backend.example.json
+dist/
+build/
+backup*/
+test-results/
+playwright-report/
+*.tmp
