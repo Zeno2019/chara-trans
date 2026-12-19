@@ -7,7 +7,7 @@ backend.json
 *.log
 *.png
 *.json
-!guarded/backend.example.json
+!local/backend.example.json
 dist/
 build/
 backup*/

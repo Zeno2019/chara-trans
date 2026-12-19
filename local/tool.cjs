@@ -198,4 +198,4 @@ else if (action === 'build' && args.length === 1) build(args[0]);
 else if (action === 'diff' && args.length === 2) sync(directory(args[0]), directory(args[1]));
 else if (action === 'sync' && args.length === 3) sync(directory(args[0]), directory(args[1]), args[2]);
 else if (action === 'rollback' && args.length === 2) rollback(directory(args[0]), directory(args[1]));
-else throw Error('See guarded/README.md for usage');
+else throw Error('See local/README.md for usage');
