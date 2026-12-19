@@ -1,6 +1,6 @@
-# CharaTrans 中文保护版
+# CharaTrans
 
-将英文 PNG / JSON 角色卡或世界书译为简体中文。保留上游 [MIT 许可](../LICENSE) 和原版 [index.html](../index.html)。原版有独立的联网功能，保护版只通过下面的 Node 服务打开。
+将英文 PNG / JSON 角色卡或世界书译为简体中文。保留上游 [MIT 许可](../LICENSE) 和原版 [index.html](../index.html)。原版有独立的联网功能。要使用本机推理，请通过下面的 Node 服务打开 CharaTrans。
 
 ## 独立运行
 

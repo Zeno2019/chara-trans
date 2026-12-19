@@ -1,4 +1,4 @@
-> **[中文保护版 · 本机运行与维护](guarded/README.md)**　英语译简体中文，支持断点恢复和本机推理服务。以下是上游原版说明。
+> **[CharaTrans · 本机运行与维护](guarded/README.md)**　英语译简体中文，支持断点恢复和本机推理服务。以下是上游原版说明。
 
 # 🎭 AI Character Card Translator & Editor (CharaTrans)
 > **[English | [한국어](#-한국어-안내)]**
