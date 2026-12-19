@@ -1,98 +1,64 @@
-> **[CharaTrans · 本机运行与维护](local/README.md)**　英语译简体中文，支持断点恢复和本机推理服务。以下是上游原版说明。
+# CharaTrans
 
-# 🎭 AI Character Card Translator & Editor (CharaTrans)
-> **[English | [한국어](#-한국어-안내)]**
+这个 fork 基于 [Lainholic 的 CharaTrans](https://github.com/Lainholic/chara-trans)，专注于**用本机模型把英文角色卡和世界书翻译成简体中文**。长文本可以分批翻译，中途暂停后继续，导出前会检查宏和卡片结构。
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Platform: Web](https://img.shields.io/badge/Platform-Web%20(100%25%20Client--side)-brightgreen.svg)]()
-[![OpenRouter](https://img.shields.io/badge/OpenRouter-Compatible-38bdf8.svg)]()
-[![Spec: V2/V3](https://img.shields.io/badge/TavernCard-V2%2FV3%20Compatible-orange.svg)]()
+- **本机英译中**请从 [`local/`](local/) 构建并启动服务。中文界面可独立运行，无需模型管理面板。
+- **需要多语言翻译、云端 API 或手动编辑译文时**，请下载仓库，用浏览器打开根目录的 [`index.html`](index.html)。它保留了上游原版，操作见 [原版说明](https://github.com/Lainholic/chara-trans/blob/ad8bed5c1c851248336ce732ecee946df6de1497/README.md)。
 
-A lightweight, 100% client-side web application to translate, edit, and localize AI Character Cards (PNG/JSON) for **RisuAI**, **SillyTavern**, and **Chub.ai** with **Direct Model Pipelines** and **Lossless PNG Metadata Re-injection**.
+## 两个入口有什么区别？
 
----
+两者都能处理 V2 / V3 角色卡（PNG、JSON）、内嵌世界书和独立世界书 JSON。原版也能连接本机模型。
 
-## 🌟 Key Features
+| 对比项 | 本 fork 的 `local/` | 原版 `index.html` |
+| --- | --- | --- |
+| 界面与用途 | 简体中文界面，英语 → 简体中文，可逐项对照原文和译文 | 英、韩、日文界面，可选 8 种目标语言（含简繁中文），可编辑译文 |
+| 模型与数据流 | 浏览器解析文件，待译片段经本机 Node.js 服务发给本机推理接口 | 浏览器直连所选接口，可用 OpenRouter、Gemini、本机 Ollama 等 |
+| 长文本与重试 | 长文本分段翻译，窗口不足时尝试拆批，重试未通过校验的片段 | 按字段或条目翻译，可重试单项或失败项 |
+| 断点与模型切换 | 可按批暂停和续译。检测到模型或上下文变化时暂停，不保存当前批次 | 可在页面上选择模型，刷新后无法按模型和片段恢复进度 |
+| 宏与触发词 | 跳过已识别的宏（如 `{{char}}`）和代码，回填后核对。保留原触发词，追加普通词的译文，跳过正则触发词 | 通过提示词要求保留宏，可编辑世界书触发词并选择追加原词 |
+| PNG 卡片数据 | 分别处理已有的 `chara` 和 `ccv3` 文本块，保留单块或双块结构 | 读取首个匹配块，导出 PNG 时将同一份卡片数据写入两个块 |
+| 导出 | 导出前检查片段是否完整，回读核对未选字段、PNG 校验和及其他数据块，校验失败则禁止导出 | 可选择写入字段，按编辑结果导出，写入 PNG 时计算校验和 |
 
-- 🌐 **Global Multi-Language Translation**:
-  - Translate to & from **English**, **Korean (한국어)**, **Japanese (日本語)**, **Simplified/Traditional Chinese (中文)**, **Spanish**, **French**, and **German**.
-  - Great for localizing foreign cards, or translating your own Korean/Japanese cards into English for uploading to Chub.ai!
-- 🔄 **Real-Time Dynamic Model Syncing**:
-  - Connects to OpenRouter or any OpenAI-compatible `/models` API to fetch 400+ live models on the fly. No outdated hardcoded lists—always up to date.
-- ⚡ **Neutral & Direct Client Pipeline**:
-  - The application enforces **no proprietary moderation or refusal wrappers**; prompt payloads are passed directly to your configured AI endpoint. Supports **DeepSeek V3/R1**, **Llama 3.3 70B**, **Claude**, and local Ollama models for complex creative roleplay and dark fantasy cards.
-- 🎯 **Strict System Markup & Tag Preservation**:
-  - Intelligently preserves `{{char}}`, `{{user}}`, `<START>`, quotes (`"..."`), and action asterisks (`*...*`).
-- 📚 **Full Lorebook & World Info Translation (Keys + Content)**:
-  - Translates embedded TavernCard V2/V3 `character_book` as well as standalone World Info JSON files.
-  - Translates both trigger keywords (`keys`, `secondary_keys`) and entry `content`.
-  - One-click trigger keyword preservation (`+ Include Original Keys`) ensures chat prompts trigger seamlessly in both original and translated languages.
-  - Losslessly preserves all entry attributes: IDs, priority, insertion order, enabled status, and custom extensions.
-- 🖼️ **Lossless PNG Chunk Parsing & Re-injection**:
-  - Directly reads and writes binary `tEXt` chunks (`chara` and `ccv3`) with CRC32 checksum calculation. The original avatar image is preserved at 100% quality.
-- 🛡️ **100% Privacy & Client-Side Only**:
-  - No backend server. Your API key and card data never leave your browser except to call your designated AI endpoint.
+## 快速开始
 
----
+准备 **Node.js 22.x（至少 22.15）或 24.x**，以及已加载模型的本机推理服务。以下以 **llama.cpp** 为例。翻译器不负责下载、启动或切换模型，构建和运行无需安装 npm 依赖。
 
-## 🚀 Quick Start Guide
+在仓库根目录执行以下命令，保持当前目录不变。
 
-### 1. Open the App
-- Simply open `index.html` in any modern web browser or visit the deployed web page.
+1. 构建到仓库外的**新目录**。如果 `../chara-bundle` 已存在，请另选目录，或按[更新与回滚说明](local/README.md)处理已有安装。
 
-### 2. Configure API Endpoint
-1. **Endpoint**: Enter your base URL (Default: `https://openrouter.ai/api/v1`).
-2. **API Key**: Enter your OpenRouter or OpenAI-compatible key.
-3. Click **`[🔄 Sync Models]`** to fetch the live model list, and pick your preferred model (e.g., `deepseek/deepseek-chat`).
-4. Click **`[💾 Save Config]`**.
+   ```sh
+   node local/tool.cjs build ../chara-bundle
+   ```
 
-### 3. Translate & Download
-1. **Drag & Drop** any character card (`.png`) or `.json` file into the dropzone.
-2. Select your **Target Language** from the toolbar.
-3. Click **`[🔄 Translate All]`** to translate greetings, alternate greetings, description, message examples, personality, and scenario.
-4. Edit the translations if desired, then click **`[💾 Save PNG Card]`** to download the ready-to-use localized card!
+2. 将[示例配置](local/backend.example.json)复制到新目录。以下是 Bash 命令，PowerShell 7 可将 `cp` 换成 `Copy-Item`。
 
----
+   ```sh
+   cp local/backend.example.json ../chara-bundle/backend.json
+   ```
 
-## 💻 Compatibility
+   示例使用 `llama.cpp` 和端口 `8080`。如果推理端口不同，先修改 `../chara-bundle/backend.json` 中的 `port`。多个模型可用时，用 `model` 指定已加载模型的完整 ID。
 
-- **RisuAI** (Fully compatible with V2 / V3 specs)
-- **SillyTavern** (TavernCard Spec V2/V3)
-- **Chub.ai** / **JanitorAI** / **Agnaistic**
+3. 启动翻译服务。
 
----
+   ```sh
+   node ../chara-bundle/server.cjs
+   ```
 
-<br>
+   打开 <http://127.0.0.1:18083/>。确认模型就绪后，拖入文件、勾选字段，点击「开始翻译」。
 
-# 🇰🇷 한국어 안내
+### 后端与兼容性
 
-> **[RisuAI & 실리태번 공용] AI 캐릭터 카드 다국어 번역 및 메타데이터 에디터**
+**llama.cpp 已通过实际服务测试**。Strata 和 Caldera 仅通过模拟接口测试，尚未验证真实服务。另可配置 `openai` 连接本机兼容接口。
 
-100% 브라우저 로컬에서 구동되는 무설치 웹 기반 캐릭터 카드 번역 에디터입니다.  
-RisuAI, SillyTavern, Chub.ai의 V2/V3 PNG 카드 메타데이터(`chara`, `ccv3`)를 손상 없이 파싱하고, OpenRouter 및 OpenAI 호환 모델(DeepSeek 등)을 통해 앱 자체의 임의 검열 필터 없이 전 세계 모든 언어로 자연스럽게 번역하여 다시 정상 PNG 카드로 구워냅니다.
+后端地址固定为 `127.0.0.1`，不支持自定义远程地址或 API 密钥。无法自动获取上下文时，请将 `context` 设为每个并发槽位实际可用的词元数，详见[本机配置与维护](local/README.md)。
 
-### ✨ 한국어 주요 특징
-1. **글로벌 다국어 지원**: 영어 카드를 한국어로 번역하거나, 내가 만든 한글 카드를 영어/일본어로 번역하여 해외 사이트에 수출 가능.
-2. **실시간 최신 모델 자동 동기화**: 오픈라우터의 최신 모델 목록을 실시간으로 긁어와 드롭다운에 채워주므로 코드 수정 불필요.
-3. **클라이언트 필터 미부과 (Direct Pipeline)**: 앱 자체적인 중간 검열 레이어 없이 사용자가 설정한 AI 모델에 원본을 직결하여, 다크 판타지나 복잡한 롤플레잉 서사도 거부 없이 매끄럽게 번역.
-4. **특수 태그 보존**: `{{char}}`, `{{user}}`, `<START>` 등의 마크업 태그 완벽 보존.
-5. **📚 로어북 / 월드 인포(키워드+본문) 무손실 번역**:
-   - V2/V3 내장 `character_book` 및 단독 월드 인포 JSON 파일 완벽 지원.
-   - 대화 트리거 검색 키워드(Keys/Secondary Keys)와 본문(Content)을 목표 언어에 맞게 정밀 번역.
-   - `[+ 원본 키워드 함께 포함]` 원클릭 버튼으로 한국어와 원문 키워드를 동시에 등록하여 롤플레잉 트리거 호환성 극대화.
-6. **PNG 무손실 재주입**: 이미지 화질 손상 없이 번역된 메타데이터를 바이너리 레벨에서 다시 구워내어 RisuAI/실리태번에서 바로 사용 가능.
+## 断点与隐私
 
----
+- **断点含译文和模型标识**，存放在浏览器本地。用同一浏览器配置、相同地址、原文件和相同字段选项恢复。若提示模型不符，先恢复原后端和模型。「清除全部断点并重置」会删除该地址下本工具的全部断点。
+- 推理后端能看到待译内容。请确认它是否记录请求或向外转发，并将私有配置、卡片和译文留在仓库外。
+- 单个文件上限为 64 MiB。结构校验无法保证翻译准确，也可能漏掉自定义标记。请保留原件，复核译文和触发词后再使用。
 
-## ⚖️ Compliance & Disclaimer / 준수사항 및 면책고지
+## 来源与许可
 
-- **User Responsibility**: CharaTrans is an open-source client-side developer utility. The user is solely responsible for the content translated and generated using this application.
-- **Provider Terms**: All API requests are subject to the Terms of Service and Acceptable Use Policies of your selected AI endpoint provider (e.g., OpenRouter, OpenAI, Anthropic, or local Ollama hosts).
-- **Prohibited Content**: Users must strictly comply with all applicable local and international laws. Using this tool to process unlawful content, non-consensual imagery/metadata, or illegal material (including CSAM) is strictly prohibited.
-
----
-
-## 📄 License
-
-This project is open-source and licensed under the [MIT License](LICENSE).
-Anyone can freely use, modify, and distribute this software.
+本 fork 基于 [Lainholic/chara-trans 的 `ad8bed5` 提交](https://github.com/Lainholic/chara-trans/tree/ad8bed5c1c851248336ce732ecee946df6de1497)，本地构建复用了原版的提示词、世界书解析和 PNG 处理函数。项目沿用 [MIT 许可](LICENSE)。© 2026 CharaTrans Contributors。
